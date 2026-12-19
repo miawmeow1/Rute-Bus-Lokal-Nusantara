@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot NLP - Rute Bus Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800">
+  <nav aria-label="Navigasi aplikasi Nusantara" class="flex flex-wrap gap-4 bg-slate-900 px-4 py-2 text-xs font-semibold text-white">
+    <a class="text-pink-300" href="/logika-proposisi/index.php">Logika Proposisi</a>
+    <a href="/logika-proposisi/halaman/graf.php">Graf OT</a>
+    <a href="/logika-proposisi/halaman/ekuivalensi.php">Ekuivalensi</a>
+    <a href="/rute-bus-lokal/index.php">Rute Bus Lokal</a>
+    <a href="/dijkstra/dijktra_rutenusantara.php">Dijkstra</a>
+    <a href="/busbot/index.html">BusBot</a>
+    <a href="/nlp-p12/index.php">NLP P12</a>
+  </nav>
+  <header class="bg-gradient-to-r from-pink-600 to-purple-700 px-6 py-4 text-white shadow-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-lg font-bold">🚌 Asisten Virtual Rute Bus Nusantara</h1>
+        <p class="text-xs text-pink-100">P11 · intent/rute · P12 · pipeline gabungan, sentimen, dan output JSON</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="../rute-bus-lokal/astar.php" class="rounded-lg bg-white/20 px-3 py-2 text-xs font-semibold hover:bg-white/30">
+          ⭐ Peta A* Search
+        </a>
+        <a href="../nlp-p12/demo.php" class="rounded-lg bg-white/20 px-3 py-2 text-xs font-semibold hover:bg-white/30">
+          🔬 NLP P12 E2E
+        </a>
+        <a href="BLACK_BOX_TESTING.md" class="rounded-lg bg-white/20 px-3 py-2 text-xs font-semibold hover:bg-white/30">
+          # Black Box Testing
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto mt-3 grid max-w-5xl grid-cols-1 gap-4 p-4 lg:grid-cols-3">
+    <section class="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-3.5">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-bold">BusBot Online · Mesin Rute + Analyzer NLP P12</span>
+        </div>
+        <span class="font-mono text-[11px] text-slate-400">Jaccard Engine</span>
+      </div>
+
+      <div id="chatBox" class="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
+        <div class="flex items-start gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-600 text-xs font-bold text-white">AI</div>
+          <div class="max-w-[85%] rounded-2xl rounded-tl-none border border-pink-100 bg-pink-50 p-3 text-slate-800">
+            Halo! Saya asisten <b>Rute Bus Nusantara</b>. Tanyakan rute, jarak, tarif, daftar terminal, atau logika proposisi.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px]">
+        <button type="button" class="quick shrink-0 rounded-full border border-pink-200 bg-white px-2.5 py-1 text-pink-700" data-message="rute sby ke jkt">Rute SBY-JKT</button>
+        <button type="button" class="quick shrink-0 rounded-full border border-pink-200 bg-white px-2.5 py-1 text-pink-700" data-message="brp jarak sby ke smg min">Jarak SBY-SMG</button>
+        <button type="button" class="quick shrink-0 rounded-full border border-pink-200 bg-white px-2.5 py-1 text-pink-700" data-message="tarif bus bandung jakarta">Tarif Bandung-Jakarta</button>
+        <button type="button" class="quick shrink-0 rounded-full border border-pink-200 bg-white px-2.5 py-1 text-pink-700" data-message="daftar kota rute bus">Daftar Terminal</button>
+      </div>
+
+      <form id="chatForm" class="flex gap-2 border-t border-slate-200 p-3">
+        <input type="text" id="userInput" maxlength="500" placeholder="Ketik pertanyaan santai atau formal..."
+          autocomplete="off" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-pink-500 focus:outline-none">
+        <button id="sendButton" type="submit" class="rounded-xl bg-pink-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-pink-700 disabled:opacity-60">
+          Kirim
+        </button>
+      </form>
+    </section>
+
+    <aside class="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 class="border-b border-slate-100 pb-2.5 text-sm font-bold text-purple-700">🔍 Inspeksi Pipeline NLP</h2>
+      <div class="space-y-3 text-xs">
+        <div>
+          <span class="mb-1 block font-semibold text-slate-500">Token setelah preprocessing:</span>
+          <div id="debugTokens" class="min-h-10 rounded-lg bg-slate-900 p-2.5 font-mono text-[11px] text-emerald-400">Menunggu input...</div>
+        </div>
+        <div>
+          <span class="mb-1 block font-semibold text-slate-500">Entitas kota (lookup DB):</span>
+          <div id="debugEntities" class="rounded-lg border border-purple-100 bg-purple-50 p-2 font-mono text-purple-800">-</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <span class="block text-[10px] text-slate-500">Matched Intent</span>
+            <span id="debugIntent" class="font-bold text-pink-600">-</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <span class="block text-[10px] text-slate-500">Skor Jaccard</span>
+            <span id="debugScore" class="font-bold">0.0000</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center justify-between rounded-lg border border-emerald-100 bg-emerald-50 p-2.5">
+            <span class="font-semibold text-emerald-800">Waktu Bot</span>
+            <span id="debugLatency" class="font-mono font-bold text-emerald-700">0 ms</span>
+          </div>
+          <div class="flex items-center justify-between rounded-lg border border-sky-100 bg-sky-50 p-2.5">
+            <span class="font-semibold text-sky-800">Waktu P12</span>
+            <span id="debugP12Latency" class="font-mono font-bold text-sky-700">0 ms</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-lg border border-orange-100 bg-orange-50 p-2.5">
+            <span class="block text-[10px] text-orange-700">Sentimen (P12)</span>
+            <span id="debugP12Sentiment" class="font-bold text-orange-900">-</span>
+          </div>
+          <div class="rounded-lg border border-orange-100 bg-orange-50 p-2.5">
+            <span class="block text-[10px] text-orange-700">Skor Jaccard P12</span>
+            <span id="debugP12Jaccard" class="font-mono font-bold text-orange-900">0.0000</span>
+          </div>
+        </div>
+        <div>
+          <span class="mb-1 block font-semibold text-slate-500">Token bersih P12 (stemming):</span>
+          <div id="debugP12Tokens" class="min-h-10 rounded-lg border border-orange-100 bg-orange-50 p-2.5 font-mono text-[11px] text-orange-900">Menunggu input...</div>
+        </div>
+        <div class="rounded-lg border border-orange-100 bg-orange-50 p-2.5">
+          <span class="block text-[10px] text-orange-700">Moderasi P12</span>
+          <span id="debugP12Moderation" class="font-semibold text-orange-900">Menunggu input...</span>
+        </div>
+        <details class="overflow-hidden rounded-lg border border-slate-200">
+          <summary class="cursor-pointer bg-slate-50 p-2.5 font-semibold text-slate-600">Lihat output JSON end-to-end</summary>
+          <pre id="debugPipelineJson" class="max-h-72 overflow-auto bg-slate-950 p-3 text-[10px] leading-5 text-emerald-300">Kirim pesan untuk melihat struktur respons.</pre>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendButton = document.getElementById('sendButton');
+
+    function safeReplyFragment(reply) {
+      const parsed = new DOMParser().parseFromString(reply, 'text/html');
+      const fragment = document.createDocumentFragment();
+      const allowedTags = new Set(['B', 'BR', 'I']);
+
+      function copyChildren(source, target) {
+        for (const node of source.childNodes) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            target.appendChild(document.createTextNode(node.textContent || ''));
+          } else if (node.nodeType === Node.ELEMENT_NODE && allowedTags.has(node.tagName)) {
+            const safeNode = document.createElement(node.tagName.toLowerCase());
+            target.appendChild(safeNode);
+            copyChildren(node, safeNode);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            target.appendChild(document.createTextNode(node.textContent || ''));
+          }
+        }
+      }
+
+      copyChildren(parsed.body, fragment);
+      return fragment;
+    }
+
+    function tambahBubble(text, isUser = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = isUser ? 'flex justify-end' : 'flex items-start gap-2.5';
+      const bubble = document.createElement('div');
+      bubble.className = isUser
+        ? 'max-w-[80%] rounded-2xl rounded-tr-none bg-purple-600 p-3 text-white shadow-sm'
+        : 'max-w-[85%] rounded-2xl rounded-tl-none border border-pink-100 bg-pink-50 p-3 text-slate-800';
+
+      if (isUser) {
+        bubble.textContent = text;
+      } else {
+        const avatar = document.createElement('div');
+        avatar.className = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-600 text-xs font-bold text-white';
+        avatar.textContent = 'AI';
+        bubble.appendChild(safeReplyFragment(text));
+        wrapper.appendChild(avatar);
+      }
+      wrapper.appendChild(bubble);
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage(message) {
+      const text = message.trim();
+      if (!text || sendButton.disabled) return;
+
+      tambahBubble(text, true);
+      userInput.value = '';
+      sendButton.disabled = true;
+      try {
+        const response = await fetch('api_chat.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.reply || 'Terjadi kesalahan server.');
+
+        tambahBubble(data.reply || 'Bot tidak mengirim jawaban.', false);
+        document.getElementById('debugTokens').textContent = JSON.stringify(data.tokens || []);
+        document.getElementById('debugEntities').textContent = data.entities?.length
+          ? data.entities.join(' ↔ ')
+          : 'Tidak ada entitas kota';
+        document.getElementById('debugIntent').textContent = data.intent || '-';
+        document.getElementById('debugScore').textContent = Number(data.score || 0).toFixed(4);
+        document.getElementById('debugLatency').textContent = `${data.latency_ms || 0} ms`;
+        const p12 = data.nlp_p12 || {};
+        const sentiment = p12.sentiment || {};
+        const p12Similarity = p12.similarity || {};
+        document.getElementById('debugP12Sentiment').textContent = sentiment.label
+          ? `${sentiment.label} (${sentiment.skor ?? 0})`
+          : '-';
+        document.getElementById('debugP12Jaccard').textContent = Number(p12Similarity.jaccard || 0).toFixed(4);
+        document.getElementById('debugP12Tokens').textContent = JSON.stringify(p12.preprocessing?.stemmed || []);
+        document.getElementById('debugP12Latency').textContent = `${p12.latency_ms || 0} ms`;
+        const moderation = p12.moderation || {};
+        document.getElementById('debugP12Moderation').textContent = moderation.is_abusive
+          ? `Perlu ditinjau: ${(moderation.daftar || []).join(', ')}`
+          : 'Aman';
+        document.getElementById('debugPipelineJson').textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        tambahBubble(error.message || 'Terjadi kesalahan koneksi ke server PHP.', false);
+      } finally {
+        sendButton.disabled = false;
+        userInput.focus();
+      }
+    }
+
+    chatForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessage(userInput.value);
+    });
+
+    document.querySelectorAll('.quick').forEach((button) => {
+      button.addEventListener('click', () => sendMessage(button.dataset.message || ''));
+    });
+  </script>
+</body>
+</html>
